@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shopping Cart - Kasi Collaborator</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/marketplace.css">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f6fa; }
+
+        .header { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 15px 0; }
+        .header-content { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary); text-decoration: none; }
+        .nav-links { display: flex; gap: 20px; }
+        .nav-links a { color: var(--primary); text-decoration: none; }
+
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        h1 { color: var(--primary); margin-bottom: 30px; }
+
+        .cart-grid { display: grid; grid-template-columns: 1fr 350px; gap: 30px; }
+
+        .cart-items { background: white; border-radius: 10px; padding: 20px; }
+        .cart-item { display: flex; gap: 20px; padding: 20px 0; border-bottom: 1px solid #eee; }
+        .cart-item:last-child { border-bottom: none; }
+        .item-image { width: 100px; height: 100px; background: #eee; border-radius: 8px; object-fit: cover; }
+        .item-details { flex: 1; }
+        .item-details h3 { margin-bottom: 5px; color: var(--dark); }
+        .item-details .vendor { font-size: 0.85rem; color: #666; margin-bottom: 10px; }
+        .item-price { font-size: 1.2rem; font-weight: bold; color: var(--success); }
+
+        .quantity-controls { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+        .qty-btn { width: 30px; height: 30px; border: 1px solid #ddd; background: white; border-radius: 5px; cursor: pointer; }
+        .qty-btn:hover { background: var(--light); }
+        .quantity { padding: 5px 15px; border: 1px solid #ddd; border-radius: 5px; width: 60px; text-align: center; }
+
+        .item-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 10px; }
+        .remove-btn { color: var(--danger); background: none; border: none; cursor: pointer; font-size: 0.9rem; }
+        .remove-btn:hover { text-decoration: underline; }
+
+        .cart-summary { background: white; border-radius: 10px; padding: 25px; height: fit-content; }
+        .cart-summary h3 { margin-bottom: 20px; color: var(--dark); }
+        .summary-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .summary-row.total { border-bottom: none; border-top: 2px solid var(--primary); margin-top: 10px; padding-top: 15px; font-size: 1.2rem; font-weight: bold; }
+        .checkout-btn { width: 100%; padding: 15px; background: var(--success); color: white; border: none; border-radius: 8px; font-size: 1.1rem; cursor: pointer; margin-top: 20px; }
+        .checkout-btn:hover { background: #219a52; }
+
+        .continue-shopping { display: block; text-align: center; margin-top: 15px; color: var(--secondary); text-decoration: none; }
+        .continue-shopping:hover { text-decoration: underline; }
+
+        .empty-cart { text-align: center; padding: 60px 20px; }
+        .empty-cart h2 { color: var(--primary); margin-bottom: 15px; }
+        .empty-cart p { color: #666; margin-bottom: 20px; }
+        .empty-cart a { display: inline-block; padding: 12px 30px; background: var(--secondary); color: white; text-decoration: none; border-radius: 5px; }
+
+        .vendor-group { margin-bottom: 30px; padding-bottom: 20px; border-bottom: 2px solid var(--light); }
+        .vendor-group:last-child { border-bottom: none; }
+        .vendor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .vendor-name { font-weight: bold; color: var(--primary); }
+
+        .loading { text-align: center; padding: 60px; color: #666; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/index.html" class="logo"> Kasi Collaborator</a>
+            <nav class="nav-links">
+                <a href="/shop.html">Shop</a>
+                <a href="/cart/cart.html">Cart</a>
+                <a href="/user/account.html">Account</a>
+                <a href="/seller/dashboard.html">Seller Dashboard</a>
+            </nav>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1>Shopping Cart</h1>
+
+        <div id="cartContent" class="loading">Loading cart...</div>
+    </div>
+
+    <script>
+        let cart = [];
+        let user = null;
+
+        async function init() {
+            await checkAuth();
+            await loadCart();
+        }
+
+        async function checkAuth() {
+            try {
+                const response = await fetch('/includes/function.php?action=status');
+                const data = await response.json();
+                user = data.data;
+            } catch (e) {
+                user = null;
+            }
+        }
+
+        async function loadCart() {
+            const container = document.getElementById('cartContent');
+
+            try {
+                const response = await fetch('/api/orders.php?action=cart');
+                const data = await response.json();
+
+                if (!data.success || !data.data || data.data.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-cart">
+                            <h2>Your cart is empty</h2>
+                            <p>Add some products to get started!</p>
+                            <a href="/shop.html">Start Shopping</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                cart = data.data;
+                renderCart();
+            } catch (e) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <h2>Your cart is empty</h2>
+                        <p>Add some products to get started!</p>
+                        <a href="/shop.html">Start Shopping</a>
+                    </div>
+                `;
+            }
+        }
+
+        function renderCart() {
+            const container = document.getElementById('cartContent');
+
+            // Group by vendor
+            const vendorGroups = {};
+            cart.forEach(item => {
+                const vendorId = item.vendor_id || 'unknown';
+                if (!vendorGroups[vendorId]) {
+                    vendorGroups[vendorId] = {
+                        vendor_name: item.vendor_name || 'Unknown Vendor',
+                        items: []
+                    };
+                }
+                vendorGroups[vendorId].items.push(item);
+            });
+
+            let html = `
+                <div class="cart-grid">
+                    <div class="cart-items">
+            `;
+
+            let grandTotal = 0;
+
+            for (const [vendorId, group] of Object.entries(vendorGroups)) {
+                let vendorTotal = 0;
+
+                html += `
+                    <div class="vendor-group">
+                        <div class="vendor-header">
+                            <span class="vendor-name">${group.vendor_name}</span>
+                        </div>
+                `;
+
+                group.items.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    vendorTotal += itemTotal;
+                    grandTotal += itemTotal;
+
+                    html += `
+                        <div class="cart-item" data-id="${item.id}">
+                            <div class="item-image"></div>
+                            <div class="item-details">
+                                <h3>${item.product_name || 'Product'}</h3>
+                                <p class="vendor">${group.vendor_name}</p>
+                                <p class="item-price">$${parseFloat(item.price).toFixed(2)}</p>
+                                <div class="quantity-controls">
+                                    <button class="qty-btn" onclick="updateQuantity(${item.id}, ${item.quantity - 1})">-</button>
+                                    <input type="number" class="quantity" value="${item.quantity}" min="1" max="${item.stock_quantity || 99}" onchange="updateQuantity(${item.id}, this.value)">
+                                    <button class="qty-btn" onclick="updateQuantity(${item.id}, ${item.quantity + 1})">+</button>
+                                </div>
+                            </div>
+                            <div class="item-actions">
+                                <span class="item-price">$${itemTotal.toFixed(2)}</span>
+                                <button class="remove-btn" onclick="removeItem(${item.id})">Remove</button>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += `</div>`;
+            }
+
+            const shipping = cart.length > 0 ? 5.00 : 0;
+            const total = grandTotal + shipping;
+
+            html += `
+                    </div>
+                    <div class="cart-summary">
+                        <h3>Order Summary</h3>
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>$${grandTotal.toFixed(2)}</span>
+                        </div>
+                        <div class="summary-row">
+                            <span>Shipping</span>
+                            <span>$${shipping.toFixed(2)}</span>
+                        </div>
+                        <div class="summary-row total">
+                            <span>Total</span>
+                            <span>$${total.toFixed(2)}</span>
+                        </div>
+                        <button class="checkout-btn" onclick="proceedToCheckout()">Proceed to Checkout</button>
+                        <a href="/shop.html" class="continue-shopping">Continue Shopping</a>
+                    </div>
+                </div>
+            `;
+
+            container.innerHTML = html;
+        }
+
+        async function updateQuantity(cartItemId, newQty) {
+            if (newQty < 1) return;
+
+            try {
+                const formData = new FormData();
+                formData.append('action', 'update_quantity');
+                formData.append('cart_id', cartItemId);
+                formData.append('quantity', newQty);
+
+                const response = await fetch('/api/orders.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    loadCart();
+                } else {
+                    alert(data.message || 'Failed to update quantity');
+                }
+            } catch (e) {
+                alert('Error updating quantity');
+            }
+        }
+
+        async function removeItem(cartItemId) {
+            if (!confirm('Remove this item from cart?')) return;
+
+            try {
+                const formData = new FormData();
+                formData.append('action', 'remove_from_cart');
+                formData.append('cart_id', cartItemId);
+
+                const response = await fetch('/api/orders.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+                if (data.success) {
+                    loadCart();
+                } else {
+                    alert(data.message || 'Failed to remove item');
+                }
+            } catch (e) {
+                alert('Error removing item');
+            }
+        }
+
+        function proceedToCheckout() {
+            if (!user) {
+                window.location.href = '/auth.html?redirect=checkout';
+                return;
+            }
+            window.location.href = '/checkout/checkout.html';
+        }
+
+        init();
+    </script>
+</body>
+</html>

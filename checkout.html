@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checkout - Kasi Collaborator</title>
+    <link rel="stylesheet" href="/assets/css/main.css">
+    <link rel="stylesheet" href="/assets/css/marketplace.css">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: #f5f6fa; }
+
+        .header { background: white; box-shadow: 0 2px 10px rgba(0,0,0,0.1); padding: 15px 0; }
+        .header-content { max-width: 1200px; margin: 0 auto; padding: 0 20px; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary); text-decoration: none; }
+
+        .container { max-width: 1200px; margin: 30px auto; padding: 0 20px; }
+        h1 { color: var(--primary); margin-bottom: 30px; }
+
+        .checkout-grid { display: grid; grid-template-columns: 1fr 350px; gap: 30px; }
+
+        .checkout-form { background: white; border-radius: 10px; padding: 30px; }
+        .form-section { margin-bottom: 30px; }
+        .form-section h3 { color: var(--dark); margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid var(--light); }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: 500; color: #555; }
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 5px; font-size: 1rem;
+        }
+        .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--secondary); }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+        .order-items { background: white; border-radius: 10px; padding: 25px; margin-bottom: 20px; }
+        .order-item { display: flex; gap: 15px; padding: 15px 0; border-bottom: 1px solid #eee; }
+        .order-item:last-child { border-bottom: none; }
+        .order-item-image { width: 60px; height: 60px; background: #eee; border-radius: 5px; }
+        .order-item-details { flex: 1; }
+        .order-item-details h4 { margin-bottom: 5px; font-size: 0.95rem; }
+        .order-item-details p { font-size: 0.85rem; color: #666; }
+        .order-item-price { font-weight: bold; color: var(--success); }
+
+        .order-summary { background: white; border-radius: 10px; padding: 25px; }
+        .order-summary h3 { margin-bottom: 20px; color: var(--dark); }
+        .summary-row { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #eee; }
+        .summary-row.total { border-bottom: none; border-top: 2px solid var(--primary); margin-top: 10px; padding-top: 15px; font-size: 1.3rem; font-weight: bold; }
+        .place-order-btn { width: 100%; padding: 15px; background: var(--success); color: white; border: none; border-radius: 8px; font-size: 1.1rem; cursor: pointer; margin-top: 20px; }
+        .place-order-btn:hover { background: #219a52; }
+        .place-order-btn:disabled { background: #ccc; cursor: not-allowed; }
+
+        .secure-checkout { display: flex; align-items: center; gap: 10px; justify-content: center; margin-top: 15px; font-size: 0.85rem; color: #666; }
+
+        .empty-cart { text-align: center; padding: 60px 20px; }
+        .empty-cart h2 { color: var(--primary); margin-bottom: 15px; }
+        .empty-cart p { color: #666; margin-bottom: 20px; }
+        .empty-cart a { display: inline-block; padding: 12px 30px; background: var(--secondary); color: white; text-decoration: none; border-radius: 5px; }
+
+        .loading { text-align: center; padding: 60px; color: #666; }
+
+        .vendor-section { margin-bottom: 25px; padding-bottom: 20px; border-bottom: 2px solid var(--light); }
+        .vendor-section:last-child { border-bottom: none; }
+        .vendor-name { font-weight: bold; color: var(--primary); margin-bottom: 15px; }
+    </style>
+</head>
+<body>
+    <header class="header">
+        <div class="header-content">
+            <a href="/index.html" class="logo">🛒 Kasi Collaborator</a>
+        </div>
+    </header>
+
+    <div class="container">
+        <h1>Checkout</h1>
+
+        <div id="checkoutContent" class="loading">Loading checkout...</div>
+    </div>
+
+    <script>
+        let cart = [];
+        let user = null;
+
+        async function init() {
+            await checkAuth();
+            await loadCart();
+        }
+
+        async function checkAuth() {
+            try {
+                const response = await fetch('/includes/function.php?action=status');
+                const data = await response.json();
+                user = data.data;
+
+                if (!user) {
+                    window.location.href = '/auth.html?redirect=checkout';
+                    return;
+                }
+            } catch (e) {
+                window.location.href = '/auth.html?redirect=checkout';
+            }
+        }
+
+        async function loadCart() {
+            const container = document.getElementById('checkoutContent');
+
+            try {
+                const response = await fetch('/api/orders.php?action=cart');
+                const data = await response.json();
+
+                if (!data.success || !data.data || data.data.length === 0) {
+                    container.innerHTML = `
+                        <div class="empty-cart">
+                            <h2>Your cart is empty</h2>
+                            <p>Add some products before checking out!</p>
+                            <a href="/shop.html">Continue Shopping</a>
+                        </div>
+                    `;
+                    return;
+                }
+
+                cart = data.data;
+                renderCheckout();
+            } catch (e) {
+                container.innerHTML = `
+                    <div class="empty-cart">
+                        <h2>Your cart is empty</h2>
+                        <p>Add some products before checking out!</p>
+                        <a href="/shop.html">Continue Shopping</a>
+                    </div>
+                `;
+            }
+        }
+
+        function renderCheckout() {
+            const container = document.getElementById('checkoutContent');
+
+            // Group by vendor
+            const vendorGroups = {};
+            cart.forEach(item => {
+                const vendorId = item.vendor_id || 'unknown';
+                if (!vendorGroups[vendorId]) {
+                    vendorGroups[vendorId] = {
+                        vendor_name: item.vendor_name || 'Unknown Vendor',
+                        items: []
+                    };
+                }
+                vendorGroups[vendorId].items.push(item);
+            });
+
+            let grandTotal = 0;
+            let itemsHtml = '';
+
+            for (const [vendorId, group] of Object.entries(vendorGroups)) {
+                let vendorTotal = 0;
+
+                itemsHtml += `<div class="vendor-section"><div class="vendor-name">${group.vendor_name}</div>`;
+
+                group.items.forEach(item => {
+                    const itemTotal = item.price * item.quantity;
+                    vendorTotal += itemTotal;
+                    grandTotal += itemTotal;
+
+                    itemsHtml += `
+                        <div class="order-item">
+                            <div class="order-item-image"></div>
+                            <div class="order-item-details">
+                                <h4>${item.product_name || 'Product'}</h4>
+                                <p>Qty: ${item.quantity}</p>
+                            </div>
+                            <div class="order-item-price">$${itemTotal.toFixed(2)}</div>
+                        </div>
+                    `;
+                });
+
+                itemsHtml += `</div>`;
+            }
+
+            const shipping = cart.length > 0 ? 5.00 : 0;
+            const total = grandTotal + shipping;
+
+            container.innerHTML = `
+                <div class="checkout-grid">
+                    <div class="checkout-form">
+                        <form id="checkoutForm" onsubmit="processCheckout(event)">
+                            <div class="form-section">
+                                <h3>Shipping Address</h3>
+                                <div class="form-group">
+                                    <label>Full Name *</label>
+                                    <input type="text" name="full_name" required value="${user?.full_name || ''}">
+                                </div>
+                                <div class="form-group">
+                                    <label>Address *</label>
+                                    <input type="text" name="address" required placeholder="Street address">
+                                </div>
+                                <div class="form-row">
+                                    <div class="form-group">
+                                        <label>City *</label>
+                                        <input type="text" name="city" required>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Zip Code *</label>
+                                        <input type="text" name="zip" required>
+                                    </div>
+                                </div>
+                                <div class="form-group">
+                                    <label>Country *</label>
+                                    <select name="country" required>
+                                        <option value="">Select Country</option>
+                                        <option value="USA">United States</option>
+                                        <option value="UK">United Kingdom</option>
+                                        <option value="South Africa">South Africa</option>
+                                        <option value="Canada">Canada</option>
+                                        <option value="Australia">Australia</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label>Phone (Optional)</label>
+                                    <input type="tel" name="phone">
+                                </div>
+                            </div>
+
+                            <div class="form-section">
+                                <h3>Payment Method</h3>
+                                <div class="form-group">
+                                    <select name="payment_method" required>
+                                        <option value="">Select Payment Method</option>
+                                        <option value="cod">Cash on Delivery</option>
+                                        <option value="bank_transfer">Bank Transfer</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <button type="submit" class="place-order-btn" id="placeOrderBtn">Place Order - $${total.toFixed(2)}</button>
+                            <div class="secure-checkout"> Secure checkout</div>
+                        </form>
+                    </div>
+
+                    <div>
+                        <div class="order-items">
+                            <h3>Order Items</h3>
+                            ${itemsHtml}
+                        </div>
+                        <div class="order-summary">
+                            <h3>Summary</h3>
+                            <div class="summary-row">
+                                <span>Subtotal</span>
+                                <span>$${grandTotal.toFixed(2)}</span>
+                            </div>
+                            <div class="summary-row">
+                                <span>Shipping</span>
+                                <span>$${shipping.toFixed(2)}</span>
+                            </div>
+                            <div class="summary-row total">
+                                <span>Total</span>
+                                <span>$${total.toFixed(2)}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        async function processCheckout(e) {
+            e.preventDefault();
+
+            const btn = document.getElementById('placeOrderBtn');
+            btn.disabled = true;
+            btn.textContent = 'Processing...';
+
+            const form = document.getElementById('checkoutForm');
+            const formData = new FormData(form);
+            formData.append('action', 'checkout');
+
+            try {
+                const response = await fetch('/api/orders.php', {
+                    method: 'POST',
+                    body: formData
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    alert('Order placed successfully! Order ID: ' + data.data.order_id);
+                    window.location.href = '/user/account.html?tab=orders';
+                } else {
+                    alert(data.message || 'Failed to place order');
+                    btn.disabled = false;
+                    btn.textContent = 'Place Order - $' + document.querySelector('.summary-row.total span:last-child').textContent;
+                }
+            } catch (e) {
+                alert('Error processing order');
+                btn.disabled = false;
+                btn.textContent = 'Place Order';
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>

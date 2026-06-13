@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kasi Collaborator — Township Marketplace</title>
+    <meta name="description" content="Connect with local township businesses. Find spaza shops, salons, repair services and more in your neighbourhood.">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <style>
+        body {
+            background: url('assets/images/home-bg.webp') center/cover fixed no-repeat;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: -1;
+        }
+    </style>
+</head>
+</head>
+<body>
+
+    <!-- ── HEADER ─────────────────────────────────────────────────────── -->
+    <header class="site-header" id="siteHeader">
+        <div class="container header-inner">
+
+            <a class="brand" href="index.html">
+                <span class="brand-icon"></span>
+                Kasi Collaborator
+            </a>
+
+            <!-- Desktop nav -->
+            <nav class="site-nav" id="siteNav" aria-label="Primary navigation">
+                <ul>
+                    <li><a href="index.html" class="active">Home</a></li>
+                    <li><a href="shop.html">Shop</a></li>
+                    <li><a href="#services">Services</a></li>
+                    <li><a href="#how-it-works">How It Works</a></li>
+                    <!-- FIXED: auth link was pointing to auth.html but nav said "Sign In"
+                         — kept consistent, added cart & account for logged-in state -->
+                    <li class="nav-auth-guest"><a href="auth.html" class="btn btn-outline-sm">Sign In</a></li>
+                    <li class="nav-auth-user hidden">
+                        <a href="user/account.html" class="nav-avatar" id="navUserLink">
+                            <span id="navUserName">My Account</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+
+            <div class="nav-actions">
+                <!-- Search -->
+                <div class="nav-search" id="navSearch">
+                    <button id="searchToggle" class="icon-btn" type="button" aria-label="Toggle search" aria-expanded="false">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                            stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </button>
+                    <div class="search-dropdown" id="searchDropdown" hidden>
+                        <input id="siteSearch" type="search" placeholder="Search businesses, products..." aria-label="Search marketplace" autocomplete="off">
+                        <div class="search-results" id="searchResults" aria-live="polite"></div>
+                    </div>
+                </div>
+
+                <!-- Cart -->
+                <a href="cart/cart.html" class="icon-btn cart-btn" aria-label="View cart">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                    </svg>
+                    <span class="cart-count" id="cartCount" aria-label="0 items in cart">0</span>
+                </a>
+
+                <!-- Dark mode toggle — FIXED: was using ⛧ (occult symbol), replaced with moon/sun icon -->
+                <button id="themeToggle" class="icon-btn" type="button" aria-label="Toggle dark mode">
+                    <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                    <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"
+                        style="display:none">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                </button>
+
+                <!-- Mobile hamburger -->
+                <button id="menuToggle" class="icon-btn menu-toggle" type="button"
+                    aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="siteNav">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="6" x2="21" y2="6"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main id="main-content">
+
+        <!-- ── HERO ───────────────────────────────────────────────────── -->
+        <section class="hero" aria-labelledby="heroHeading">
+            <div class="container hero-grid">
+                <div class="hero-copy">
+                    <span class="eyebrow">Township business marketplace</span>
+                    <h1 id="heroHeading">Register your business or find what you need in the township.</h1>
+                    <p>Connect with neighbours and local customers across your township. Build a simple listing for spaza shops, small services, repairs, food stalls and informal trades.</p>
+                    <div class="hero-actions">
+                        <a class="btn btn-primary" href="auth.html">Register Your Business</a>
+                        <a class="btn btn-secondary" href="shop.html">Browse Local Offers</a>
+                    </div>
+                    <!-- Quick stats bar -->
+                    <div class="hero-stats">
+                        <div class="stat"><strong id="statVendors">—</strong><span>Businesses</span></div>
+                        <div class="stat"><strong id="statProducts">—</strong><span>Listings</span></div>
+                        <div class="stat"><strong id="statAreas">10+</strong><span>Townships</span></div>
+                    </div>
+                </div>
+                <div class="hero-card" aria-label="Featured listings preview">
+                    <div class="status-pill"> Top rated community marketplace</div>
+                    <div class="hero-card-content">
+                        <h2>Featured Listings</h2>
+                        <ul>
+                            <li> Handmade furniture &amp; home tools</li>
+                            <li> Freelance web design &amp; tutoring</li>
+                            <li> Electronics repairs &amp; second-hand tech</li>
+                            <li> Hair &amp; beauty from local salons</li>
+                        </ul>
+                        <a href="shop.html" class="btn btn-outline-sm">See All Listings →</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── PRODUCTS SECTION ───────────────────────────────────────── -->
+        <section id="products" class="section section-light" aria-labelledby="productsHeading">
+            <div class="container">
+                <div class="section-heading">
+                    <h2 id="productsHeading">Township businesses and daily essentials</h2>
+                    <p>Find local tuck shops, internet cafes, salons, repair services and everyday street traders from your neighbourhood.</p>
+                </div>
+                <div class="card-grid">
+                    <article class="market-card">
+                        <div class="card-icon" aria-hidden="true"></div>
+                        <h3>Spaza shop deliveries</h3>
+                        <p>Order snacks, airtime, and household essentials from nearby spaza shops and informal traders.</p>
+                        <a href="shop.html?category=spaza_shop" class="tag tag-link">Tuck Shop</a>
+                    </article>
+                    <article class="market-card">
+                        <div class="card-icon" aria-hidden="true"></div>
+                        <h3>Internet cafe access</h3>
+                        <p>Reserve time for printing, browsing, gaming or online school work at local internet cafes.</p>
+                        <a href="shop.html?category=internet_cafe" class="tag tag-link">Internet Cafe</a>
+                    </article>
+                    <article class="market-card">
+                        <div class="card-icon" aria-hidden="true"></div>
+                        <h3>Local repair and services</h3>
+                        <p>Find small businesses offering plumbing, welding, phone repair, salon care and delivery assistance.</p>
+                        <a href="shop.html?category=repair_services" class="tag tag-link">Local Service</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── SERVICES SECTION ──────────────────────────────────────── -->
+        <section id="services" class="section section-dark" aria-labelledby="servicesHeading">
+            <div class="container">
+                <div class="section-heading light">
+                    <h2 id="servicesHeading">Popular township offerings</h2>
+                    <p>Find practical services from local businesses that support daily township life.</p>
+                </div>
+                <div class="card-grid">
+                    <article class="market-card dark">
+                        <div class="card-icon" aria-hidden="true"></div>
+                        <h3>Salon and barber services</h3>
+                        <p>Local beauty and grooming services from informal salons, braiders and barbers.</p>
+                        <a href="shop.html?category=salon_barber" class="tag tag-link">Beauty</a>
+                    </article>
+                    <article class="market-card dark">
+                        <div class="card-icon" aria-hidden="true"></div>
+                        <h3>Food stalls and groceries</h3>
+                        <p>Fresh meals, snacks, airtime and household supplies from nearby tuck shops and street vendors.</p>
+                        <a href="shop.html?category=food_stall" class="tag tag-link">Food</a>
+                    </article>
+                    <article class="market-card dark">
+                        <div class="card-icon" aria-hidden="true"></div>
+                        <h3>Repair and support</h3>
+                        <p>Small workshops offering welding, phone repair, printing, photocopying and internet access.</p>
+                        <a href="shop.html?category=repair_services" class="tag tag-link">Repair</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── HOW IT WORKS ───────────────────────────────────────────── -->
+        <section id="how-it-works" class="section section-steps" aria-labelledby="stepsHeading">
+            <div class="container">
+                <div class="section-heading">
+                    <h2 id="stepsHeading">How it works</h2>
+                    <p>Register your township business, list what you sell, and connect with customers nearby.</p>
+                </div>
+                <div class="steps-grid">
+                    <article class="step-card">
+                        <span class="step-number" aria-hidden="true">1</span>
+                        <h3>Sign in or sign up</h3>
+                        <p>Create a free account for your business or local stall and set up your profile.</p>
+                    </article>
+                    <article class="step-card">
+                        <span class="step-number" aria-hidden="true">2</span>
+                        <h3>Post a listing</h3>
+                        <p>Share your services or goods — tuck shop stock, internet access, salon bookings or repairs.</p>
+                    </article>
+                    <article class="step-card">
+                        <span class="step-number" aria-hidden="true">3</span>
+                        <h3>Serve your neighbourhood</h3>
+                        <p>Receive requests from local customers and grow your informal business in the township.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── BUSINESS TYPES ─────────────────────────────────────────── -->
+        <section id="business-types" class="section section-light" aria-labelledby="bizTypesHeading">
+            <div class="container">
+                <div class="section-heading">
+                    <h2 id="bizTypesHeading">Register your township business</h2>
+                    <p>Choose the right category for your informal business and start showing up in local searches.</p>
+                </div>
+                <div class="card-grid card-grid--4">
+                    <article class="market-card">
+                        <div class="card-icon" aria-hidden="true"></div>
+                        <h3>Tuck Shop / Spaza</h3>
+                        <p>Sell groceries, airtime, snacks and daily essentials directly to your neighbours.</p>
+                        <a href="auth.html?type=seller&category=spaza_shop" class="tag tag-link">Retail</a>
+                    </article>
+                    <article class="market-card">
+                        <div class="card-icon" aria-hidden="true"></div>
+                        <h3>Internet Cafe / Printing</h3>
+                        <p>Offer browsing, printing, scanning and online access services to local students and customers.</p>
+                        <a href="auth.html?type=seller&category=internet_cafe" class="tag tag-link">Tech</a>
+                    </article>
+                    <article class="market-card">
+                        <div class="card-icon" aria-hidden="true"></div>
+                        <h3>Salon / Braiding</h3>
+                        <p>Book hair styling, beauty services, braiding and grooming from trusted community stylists.</p>
+                        <a href="auth.html?type=seller&category=salon_barber" class="tag tag-link">Beauty</a>
+                    </article>
+                    <article class="market-card">
+                        <div class="card-icon" aria-hidden="true"></div>
+                        <h3>Repair &amp; Handywork</h3>
+                        <p>List welding, plumbing, electrical, phone repair and general maintenance services.</p>
+                        <a href="auth.html?type=seller&category=repair_services" class="tag tag-link">Trades</a>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <!-- ── CTA BANNER ─────────────────────────────────────────────── -->
+        <section class="section cta-banner" aria-labelledby="ctaHeading">
+            <div class="container cta-inner">
+                <div>
+                    <h2 id="ctaHeading">Ready to grow your business?</h2>
+                    <p>Join hundreds of township entrepreneurs already on Kasi Collaborator.</p>
+                </div>
+                <div class="cta-actions">
+                    <a href="auth.html" class="btn btn-primary">Get Started Free</a>
+                    <a href="shop.html" class="btn btn-ghost">Explore the Market</a>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- ── FOOTER ─────────────────────────────────────────────────────── -->
+    <footer class="site-footer">
+        <div class="container footer-grid">
+            <div class="footer-brand">
+                <a class="brand" href="index.html"> Kasi Collaborator</a>
+                <p>A customer-to-customer marketplace built for South African township businesses.</p>
+            </div>
+            <nav class="footer-links" aria-label="Footer navigation">
+                <h4>Marketplace</h4>
+                <ul>
+                    <li><a href="shop.html">Browse Listings</a></li>
+                    <li><a href="auth.html">Register Business</a></li>
+                    <li><a href="seller/dashboard.html">Seller Dashboard</a></li>
+                </ul>
+            </nav>
+            <nav class="footer-links" aria-label="Account navigation">
+                <h4>Account</h4>
+                <ul>
+                    <li><a href="auth.html">Sign In</a></li>
+                    <li><a href="user/account.html">My Account</a></li>
+                    <li><a href="cart/cart.html">My Cart</a></li>
+                </ul>
+            </nav>
+            <div class="footer-contact">
+                <h4>Contact</h4>
+                <p>admin@kasicollaborator.co.za</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <div class="container">
+                <!-- FIXED: copyright said "Kasi Marketplace" — corrected to brand name -->
+                <p>© <span id="footerYear">2026</span> Kasi Collaborator. Built for South African township communities. 🇿🇦</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+</body>
+</html>

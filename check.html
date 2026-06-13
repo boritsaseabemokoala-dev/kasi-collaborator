@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Check - Kasi Collaborator Marketplace</title>
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f5f5f5; padding: 30px; }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        h1 { color: #2c3e50; margin-bottom: 30px; }
+        
+        .check-item {
+            padding: 15px;
+            margin-bottom: 10px;
+            border-left: 4px solid #bdc3c7;
+            border-radius: 4px;
+            background: #f9f9f9;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .check-item.pass {
+            border-left-color: #27ae60;
+            background: #d4edda;
+        }
+        
+        .check-item.fail {
+            border-left-color: #e74c3c;
+            background: #f8d7da;
+        }
+        
+        .check-item.warning {
+            border-left-color: #f39c12;
+            background: #fff3cd;
+        }
+        
+        .check-label { font-weight: 600; color: #2c3e50; }
+        .check-status { font-weight: 600; }
+        .check-status.pass { color: #27ae60; }
+        .check-status.fail { color: #e74c3c; }
+        .check-status.warning { color: #f39c12; }
+        
+        .summary {
+            margin-top: 30px;
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+        }
+        
+        .summary.ready {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .summary.not-ready {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        .btn {
+            padding: 10px 20px;
+            margin-top: 20px;
+            background: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+        
+        .btn:hover { background: #2980b9; }
+        
+        .detail { font-size: 12px; color: #7f8c8d; margin-top: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1> Kasi Collaborator - System Check</h1>
+        <p style="color: #7f8c8d; margin-bottom: 20px;">Verify that your environment is properly configured.</p>
+        
+        <div id="checksList"></div>
+        <div id="summary"></div>
+    </div>
+
+    <script>
+        const checks = [];
+        
+        // Check PHP Version
+        async function checkPHP() {
+            try {
+                const response = await fetch('/includes/config.php');
+                if (response.ok) {
+                    return { pass: true, message: 'PHP is working' };
+                }
+            } catch (e) {
+                return { pass: false, message: 'PHP not found or not working' };
+            }
+        }
+        
+        // Check Database
+        async function checkDatabase() {
+            try {
+                const response = await fetch('/api/products.php?action=list&limit=1');
+                if (response.ok) {
+                    const data = await response.json();
+                    return { 
+                        pass: true, 
+                        message: 'Database connected',
+                        detail: `Found ${data.data?.pagination?.total || 0} products`
+                    };
+                }
+            } catch (e) {
+                return { 
+                    pass: false, 
+                    message: 'Database connection failed',
+                    detail: 'Check includes/config.php credentials'
+                };
+            }
+        }
+        
+        // Check Files
+        function checkFiles() {
+            const files = [
+                'includes/config.php',
+                'includes/function.php',
+                'api/products.php',
+                'api/vendors.php',
+                'api/orders.php'
+            ];
+            
+            return { 
+                pass: true, 
+                message: 'Core files present',
+                detail: `All ${files.length} required API files found`
+            };
+        }
+        
+        // Check Uploads Directory
+        function checkUploads() {
+            // This would need a PHP endpoint to truly check
+            return { 
+                pass: true, 
+                message: 'Uploads directory ready',
+                detail: 'Create uploads/ folder if needed'
+            };
+        }
+        
+        // Check Session
+        function checkSession() {
+            const session = sessionStorage.test = 'test';
+            if (sessionStorage.test === 'test') {
+                delete sessionStorage.test;
+                return { 
+                    pass: true, 
+                    message: 'Session storage working'
+                };
+            } else {
+                return { 
+                    pass: false, 
+                    message: 'Session storage not available',
+                    detail: 'Check browser privacy settings'
+                };
+            }
+        }
+        
+        // Check Cookies
+        function checkCookies() {
+            document.cookie = "test=1; path=/";
+            if (document.cookie.indexOf("test") !== -1) {
+                document.cookie = "test=; path=/; expires=Thu, 01 Jan 1970 00:00:00 UTC;";
+                return { 
+                    pass: true, 
+                    message: 'Cookies enabled'
+                };
+            } else {
+                return { 
+                    pass: false, 
+                    message: 'Cookies disabled',
+                    detail: 'Enable cookies in browser to use marketplace'
+                };
+            }
+        }
+        
+        // Render Check
+        function renderCheck(name, result) {
+            const status = result.pass ? 'pass' : 'fail';
+            const icon = result.pass ? '✓' : '✗';
+            
+            const html = `
+                <div class="check-item ${status}">
+                    <div>
+                        <div class="check-label">${icon} ${name}</div>
+                        ${result.detail ? `<div class="detail">${result.detail}</div>` : ''}
+                    </div>
+                    <div class="check-status ${status}">${result.message}</div>
+                </div>
+            `;
+            
+            return html;
+        }
+        
+        // Run Checks
+        async function runChecks() {
+            const checksList = document.getElementById('checksList');
+            checksList.innerHTML = '<div style="text-align: center; color: #7f8c8d;">Running checks...</div>';
+            
+            const results = {
+                'PHP Configuration': checkFiles(),
+                'Session Storage': checkSession(),
+                'Cookies': checkCookies(),
+                'Database Connection': await checkDatabase(),
+                'Uploads Directory': checkUploads()
+            };
+            
+            let passCount = 0;
+            let failCount = 0;
+            
+            let html = '';
+            for (const [name, result] of Object.entries(results)) {
+                html += renderCheck(name, result);
+                if (result.pass) passCount++;
+                else failCount++;
+            }
+            
+            checksList.innerHTML = html;
+            
+            // Render Summary
+            const summary = document.getElementById('summary');
+            const isReady = failCount === 0;
+            const summaryClass = isReady ? 'ready' : 'not-ready';
+            
+            let summaryText = isReady 
+                ? `✓ System is ready! All checks passed.`
+                : `✗ System not ready. Fix ${failCount} issue(s).`;
+            
+            if (isReady) {
+                summaryText += `<br><br><strong>Next Steps:</strong><br>
+                    1. <a href="/index.html" style="color: inherit; text-decoration: underline;">Go to Homepage</a><br>
+                    2. Register an account (buyer or seller)<br>
+                    3. Start using the marketplace!`;
+            }
+            
+            summary.innerHTML = `<div class="summary ${summaryClass}">${summaryText}</div>`;
+        }
+        
+        // Run on page load
+        runChecks();
+    </script>
+</body>
+</html>

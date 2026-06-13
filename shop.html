@@ -1,0 +1,1081 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shop — Kasi Collaborator</title>
+    <meta name="description" content="Browse local township businesses, products and services near you.">
+    <link rel="stylesheet" href="assets/css/main.css">
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+   <style>
+    body {
+        background: url('assets/images/shop-bp.webp') center/cover fixed no-repeat;
+    }
+    
+    /* Dark overlay for better text readability */
+    body::before {
+        content: '';
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0, 0, 0, 0.6);
+        z-index: -1;
+    }
+</style>
+    <style>
+        /* ── SHOP LAYOUT ──────────────────────────────────────────────── */
+        .shop-page {
+            padding: 2rem 0 4rem;
+        }
+
+        .shop-grid {
+            display: grid;
+            grid-template-columns: 260px 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+
+        /* ── SIDEBAR ──────────────────────────────────────────────────── */
+        .shop-sidebar {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1.5rem;
+            position: sticky;
+            top: 80px; /* clears sticky header */
+        }
+
+        .sidebar-title {
+            font-family: var(--font-head);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            color: var(--muted);
+            margin-bottom: 1.25rem;
+        }
+
+        .filter-section {
+            margin-bottom: 1.75rem;
+            padding-bottom: 1.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .filter-section:last-of-type {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .filter-section h4 {
+            font-size: 0.88rem;
+            font-weight: 700;
+            color: var(--text);
+            margin-bottom: 0.85rem;
+            letter-spacing: 0.04em;
+        }
+
+        .filter-option {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.4rem 0;
+            cursor: pointer;
+            color: var(--muted);
+            font-size: 0.92rem;
+            transition: color var(--transition);
+            border-radius: var(--radius-xs);
+        }
+
+        .filter-option:hover {
+            color: var(--text);
+        }
+
+        .filter-option input[type="checkbox"],
+        .filter-option input[type="radio"] {
+            accent-color: var(--accent);
+            width: 15px;
+            height: 15px;
+        }
+
+        .price-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .price-inputs input {
+            width: 100%;
+            padding: 0.55rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            background: var(--surface-soft);
+            color: var(--text);
+            font-size: 0.9rem;
+        }
+
+        .price-inputs input::placeholder {
+            color: var(--muted);
+        }
+
+        /* ── SHOP MAIN ────────────────────────────────────────────────── */
+        .shop-main {
+            min-width: 0; /* prevents grid overflow */
+        }
+
+        .shop-toolbar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            padding: 1rem 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .shop-search {
+            display: flex;
+            gap: 0.5rem;
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .shop-search input {
+            flex: 1;
+            padding: 0.7rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            background: var(--surface-soft);
+            color: var(--text);
+            font-size: 0.95rem;
+        }
+
+        .shop-search input::placeholder {
+            color: var(--muted);
+        }
+
+        .sort-select {
+            padding: 0.7rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            background: var(--surface-soft);
+            color: var(--text);
+            font-size: 0.9rem;
+            cursor: pointer;
+        }
+
+        .results-count {
+            font-size: 0.88rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        /* ── PRODUCT GRID ─────────────────────────────────────────────── */
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 1.25rem;
+            margin-bottom: 2rem;
+        }
+
+        .product-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            overflow: hidden;
+            transition: transform var(--transition), box-shadow var(--transition), border-color var(--transition);
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .product-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 32px rgba(0,0,0,0.28);
+            border-color: rgba(93,224,255,0.2);
+        }
+
+        .product-image {
+            width: 100%;
+            aspect-ratio: 1;
+            background: var(--surface-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            color: var(--muted);
+            overflow: hidden;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-info {
+            padding: 1rem;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 0.4rem;
+        }
+
+        .product-name {
+            font-weight: 700;
+            color: var(--text);
+            font-size: 0.95rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .product-vendor {
+            font-size: 0.8rem;
+            color: var(--muted);
+        }
+
+        /* FIXED: was using $ — changed to R for ZAR */
+        .product-price {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .product-rating {
+            font-size: 0.82rem;
+            color: var(--accent-gold);
+        }
+
+        .product-actions {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .btn-wish {
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            background: var(--surface-soft);
+            color: var(--muted);
+            cursor: pointer;
+            transition: background var(--transition), color var(--transition);
+            font-size: 1rem;
+        }
+
+        .btn-wish:hover,
+        .btn-wish.active {
+            background: rgba(245,200,66,0.15);
+            color: var(--accent-gold);
+            border-color: rgba(245,200,66,0.3);
+        }
+
+        /* ── PRODUCT MODAL ────────────────────────────────────────────── */
+        /* FIXED: original used inline style="display:none" and style="display:flex"
+           — now uses .visible class for clean toggling */
+        .product-modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.75);
+            z-index: 500;
+            padding: 1.5rem;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(4px);
+        }
+
+        .product-modal-overlay.visible {
+            display: flex;
+        }
+
+        .product-modal {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            max-width: 680px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0;
+            box-shadow: var(--shadow);
+        }
+
+        .modal-image {
+            background: var(--surface-muted);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 5rem;
+            min-height: 280px;
+            border-radius: var(--radius) 0 0 var(--radius);
+        }
+
+        .modal-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: var(--radius) 0 0 var(--radius);
+        }
+
+        .modal-body {
+            padding: 2rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .modal-body h2 {
+            font-family: var(--font-head);
+            font-size: 1.35rem;
+            color: var(--text);
+            line-height: 1.3;
+        }
+
+        .modal-vendor {
+            font-size: 0.85rem;
+            color: var(--muted);
+        }
+
+        .modal-price {
+            font-size: 1.6rem;
+            font-weight: 700;
+            color: var(--accent-green);
+        }
+
+        .modal-description {
+            font-size: 0.92rem;
+            color: var(--muted);
+            line-height: 1.7;
+            flex: 1;
+        }
+
+        .modal-qty {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .modal-qty label {
+            font-size: 0.88rem;
+            color: var(--muted);
+            white-space: nowrap;
+        }
+
+        .modal-qty input {
+            width: 70px;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            background: var(--surface-soft);
+            color: var(--text);
+            font-size: 0.95rem;
+            text-align: center;
+        }
+
+        .modal-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .btn-close-modal {
+            background: transparent;
+            border: 1px solid var(--border);
+            border-radius: 50%;
+            width: 36px;
+            height: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--muted);
+            cursor: pointer;
+            position: absolute;
+            top: 1rem;
+            right: 1rem;
+            font-size: 1.1rem;
+            transition: background var(--transition), color var(--transition);
+        }
+
+        .btn-close-modal:hover {
+            background: var(--surface-muted);
+            color: var(--text);
+        }
+
+        /* ── PAGINATION ───────────────────────────────────────────────── */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 0.4rem;
+            flex-wrap: wrap;
+        }
+
+        .page-btn {
+            min-width: 38px;
+            height: 38px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border: 1px solid var(--border);
+            border-radius: var(--radius-xs);
+            background: var(--surface);
+            color: var(--muted);
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 600;
+            transition: background var(--transition), color var(--transition), border-color var(--transition);
+        }
+
+        .page-btn:hover {
+            background: var(--accent-soft);
+            color: var(--accent);
+            border-color: rgba(93,224,255,0.25);
+        }
+
+        .page-btn.active {
+            background: linear-gradient(135deg, var(--accent), var(--accent-2));
+            color: #07101f;
+            border-color: transparent;
+        }
+
+        /* ── STATES ───────────────────────────────────────────────────── */
+        .shop-status {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 3rem 1rem;
+            color: var(--muted);
+        }
+
+        .shop-status .status-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        /* ── FILTER TOGGLE (mobile) ───────────────────────────────────── */
+        .filter-toggle-btn {
+            display: none;
+        }
+
+        /* ── RESPONSIVE ───────────────────────────────────────────────── */
+        @media (max-width: 860px) {
+            .shop-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .shop-sidebar {
+                position: static;
+                display: none; /* toggled by JS on mobile */
+            }
+
+            .shop-sidebar.sidebar-open {
+                display: block;
+            }
+
+            .filter-toggle-btn {
+                display: inline-flex;
+                margin-bottom: 1rem;
+            }
+
+            .product-modal {
+                grid-template-columns: 1fr;
+            }
+
+            .modal-image {
+                border-radius: var(--radius) var(--radius) 0 0;
+                min-height: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .shop-toolbar {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .shop-search {
+                min-width: 0;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- ── HEADER ─────────────────────────────────────────────────────── -->
+    <!-- FIXED: original had its own inline navbar with hardcoded colours
+         — replaced with consistent site-header matching index.html / auth.html -->
+    <header class="site-header" id="siteHeader">
+        <div class="container header-inner">
+            <a class="brand" href="index.html">
+                <span class="brand-icon"></span>
+                Kasi Collaborator
+            </a>
+            <nav class="site-nav" id="siteNav" aria-label="Primary navigation">
+                <ul>
+                    <li><a href="index.html">Home</a></li>
+                    <li><a href="shop.html" class="active">Shop</a></li>
+                    <li><a href="index.html#services">Services</a></li>
+                    <li><a href="index.html#how-it-works">How It Works</a></li>
+                    <li class="nav-auth-guest"><a href="auth.html" class="btn-outline-sm">Sign In</a></li>
+                    <li class="nav-auth-user hidden">
+                        <a href="user/account.html" class="nav-avatar" id="navUserLink">
+                            <span id="navUserName">My Account</span>
+                        </a>
+                    </li>
+                </ul>
+            </nav>
+            <div class="nav-actions">
+                <div class="nav-search" id="navSearch">
+                    <button id="searchToggle" class="icon-btn" type="button"
+                        aria-label="Toggle search" aria-expanded="false">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                            fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                        </svg>
+                    </button>
+                    <div class="search-dropdown" id="searchDropdown" hidden>
+                        <input id="siteSearch" type="search" placeholder="Search businesses, products..."
+                            aria-label="Search marketplace" autocomplete="off">
+                        <div class="search-results" id="searchResults" aria-live="polite"></div>
+                    </div>
+                </div>
+                <a href="cart/cart.html" class="icon-btn cart-btn" aria-label="View cart">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+                        <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+                    </svg>
+                    <span class="cart-count" id="cartCount" aria-label="0 items in cart">0</span>
+                </a>
+                <button id="themeToggle" class="icon-btn" type="button" aria-label="Switch to dark mode">
+                    <svg id="iconMoon" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+                    </svg>
+                    <svg id="iconSun" xmlns="http://www.w3.org/2000/svg" width="20" height="20"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                        stroke-linecap="round" stroke-linejoin="round" style="display:none">
+                        <circle cx="12" cy="12" r="5"/>
+                        <line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/>
+                        <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/>
+                        <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/>
+                        <line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/>
+                        <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/>
+                        <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/>
+                    </svg>
+                </button>
+                <button id="menuToggle" class="icon-btn menu-toggle" type="button"
+                    aria-label="Toggle navigation menu" aria-expanded="false" aria-controls="siteNav">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24"
+                        fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="3" y1="6"  x2="21" y2="6"/>
+                        <line x1="3" y1="12" x2="21" y2="12"/>
+                        <line x1="3" y1="18" x2="21" y2="18"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- ── SHOP PAGE ──────────────────────────────────────────────────── -->
+    <main class="shop-page" id="main-content">
+        <div class="container">
+
+            <!-- Mobile filter toggle -->
+            <button class="btn btn-secondary filter-toggle-btn" id="filterToggleBtn" type="button">
+                 Filters
+            </button>
+
+            <div class="shop-grid">
+
+                <!-- ── SIDEBAR ───────────────────────────────────────── -->
+                <aside class="shop-sidebar" id="shopSidebar" aria-label="Product filters">
+                    <p class="sidebar-title">Filters</p>
+
+                    <!-- SA-relevant categories matching schema.sql -->
+                    <div class="filter-section">
+                        <h4>Category</h4>
+                        <label class="filter-option">
+                            <input type="checkbox" class="category-filter" value="spaza_shop"> Spaza / Tuck Shop
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" class="category-filter" value="internet_cafe"> Internet Cafe
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" class="category-filter" value="salon_barber"> Salon &amp; Barber
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" class="category-filter" value="repair_services"> Repairs &amp; Handywork
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" class="category-filter" value="food_stall"> Food Stalls
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" class="category-filter" value="clothing"> Clothing
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" class="category-filter" value="furniture"> Furniture
+                        </label>
+                        <label class="filter-option">
+                            <input type="checkbox" class="category-filter" value="other"> Other
+                        </label>
+                    </div>
+
+                    <!-- Price filter — ZAR -->
+                    <div class="filter-section">
+                        <h4>Price (R)</h4>
+                        <div class="price-inputs">
+                            <input type="number" id="priceMin" placeholder="Min" min="0">
+                            <input type="number" id="priceMax" placeholder="Max" min="0">
+                        </div>
+                    </div>
+
+                    <!-- Rating filter -->
+                    <div class="filter-section">
+                        <h4>Rating</h4>
+                        <label class="filter-option">
+                            <input type="radio" name="rating" value=""> All ratings
+                        </label>
+                        <label class="filter-option">
+                            <input type="radio" name="rating" value="4"> 4+ 
+                        </label>
+                        <label class="filter-option">
+                            <input type="radio" name="rating" value="3"> 3+ 
+                        </label>
+                    </div>
+
+                    <button class="btn btn-primary" id="applyFiltersBtn" style="width:100%">
+                        Apply Filters
+                    </button>
+                    <button class="btn btn-secondary" id="clearFiltersBtn" style="width:100%; margin-top:0.5rem">
+                        Clear
+                    </button>
+                </aside>
+
+                <!-- ── MAIN CONTENT ──────────────────────────────────── -->
+                <div class="shop-main">
+
+                    <!-- Toolbar -->
+                    <div class="shop-toolbar">
+                        <div class="shop-search">
+                            <input type="search" id="searchInput"
+                                placeholder="Search products and services..."
+                                aria-label="Search products">
+                            <button class="btn btn-primary" id="searchBtn" type="button">Search</button>
+                        </div>
+                        <span class="results-count" id="resultsCount" aria-live="polite"></span>
+                        <select class="sort-select" id="sortSelect" aria-label="Sort products">
+                            <option value="newest">Newest</option>
+                            <option value="price_low">Price: Low to High</option>
+                            <option value="price_high">Price: High to Low</option>
+                            <option value="popular">Most Popular</option>
+                            <option value="rating">Best Rating</option>
+                        </select>
+                    </div>
+
+                    <!-- Products Grid -->
+                    <div class="products-grid" id="productsContainer" aria-live="polite">
+                        <div class="shop-status">
+                            <div class="status-icon"></div>
+                            <p>Loading listings...</p>
+                        </div>
+                    </div>
+
+                    <!-- Pagination -->
+                    <nav class="pagination" id="paginationContainer" aria-label="Products pagination"></nav>
+                </div>
+
+            </div>
+        </div>
+    </main>
+
+    <!-- ── PRODUCT MODAL ──────────────────────────────────────────────── -->
+    <div id="productModal" class="product-modal-overlay" role="dialog"
+        aria-modal="true" aria-labelledby="modalProductName">
+        <div class="product-modal">
+            <div class="modal-image" id="modalImage"></div>
+            <div class="modal-body">
+                <h2 id="modalProductName">Product Name</h2>
+                <p class="modal-vendor" id="modalVendor"></p>
+                <div class="modal-price" id="modalPrice"></div>
+                <div style="color: var(--accent-gold); font-size:0.85rem" id="modalRating"></div>
+                <p class="modal-description" id="modalDescription"></p>
+                <div class="modal-qty">
+                    <label for="modalQuantity">Qty:</label>
+                    <input type="number" id="modalQuantity" value="1" min="1" max="99">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn btn-primary" id="modalAddToCartBtn" type="button">
+                        Add to Cart
+                    </button>
+                    <button class="btn btn-secondary" id="modalCloseBtn" type="button">
+                        Close
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── FOOTER ─────────────────────────────────────────────────────── -->
+    <footer class="site-footer">
+        <div class="footer-bottom">
+            <div class="container">
+                <p>© <span id="footerYear">2026</span> Kasi Collaborator. Built for South African township communities. 🇿🇦</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="assets/js/main.js"></script>
+    <script>
+    /* ── SHOP PAGE SCRIPT ───────────────────────────────────────────────── */
+    'use strict';
+
+    const API = 'api/products.php';
+    let currentProduct = null;
+    let filters = {
+        page: 1, limit: 12,
+        search: '', category: '',
+        sort: 'newest', min_price: '', max_price: '', rating: ''
+    };
+
+    /* ── READ URL PARAMS ON LOAD ──────────────────────────────────────── */
+    (function readUrlParams() {
+        const p = new URLSearchParams(window.location.search);
+        if (p.get('search'))   { filters.search   = p.get('search');   document.getElementById('searchInput').value = filters.search; }
+        if (p.get('category')) { filters.category = p.get('category'); highlightCategory(filters.category); }
+    })();
+
+    function highlightCategory(cat) {
+        document.querySelectorAll('.category-filter').forEach(cb => {
+            if (cb.value === cat) cb.checked = true;
+        });
+    }
+
+    /* ── LOAD PRODUCTS ────────────────────────────────────────────────── */
+    function loadProducts() {
+        const container = document.getElementById('productsContainer');
+        container.innerHTML = '<div class="shop-status"><div class="status-icon">⏳</div><p>Loading listings...</p></div>';
+
+        const params = new URLSearchParams();
+        params.set('action', 'list');
+        Object.entries(filters).forEach(([k,v]) => { if (v !== '') params.set(k, v); });
+
+        fetch(`${API}?${params}`)
+            .then(r => {
+                if (!r.ok) throw new Error('Network error');
+                return r.json();
+            })
+            .then(res => {
+                if (res.success && res.data?.products?.length) {
+                    renderProducts(res.data.products);
+                    renderPagination(res.data.pagination);
+                    const count = res.data.pagination?.total || res.data.products.length;
+                    document.getElementById('resultsCount').textContent =
+                        `${count} listing${count !== 1 ? 's' : ''} found`;
+                } else {
+                    container.innerHTML = `
+                        <div class="shop-status">
+                            <div class="status-icon"></div>
+                            <p>No listings found. Try adjusting your filters.</p>
+                        </div>`;
+                    document.getElementById('paginationContainer').innerHTML = '';
+                    document.getElementById('resultsCount').textContent = '0 listings found';
+                }
+            })
+            .catch(() => {
+                container.innerHTML = `
+                    <div class="shop-status">
+                        <div class="status-icon"></div>
+                        <p>Could not load listings. Please check your connection.</p>
+                    </div>`;
+            });
+    }
+
+    /* ── RENDER PRODUCTS ──────────────────────────────────────────────── */
+    function renderProducts(products) {
+        const esc = window.KC?.escapeHtml || (s => s);
+        const html = products.map(p => `
+            <article class="product-card" data-id="${p.id}"
+                role="button" tabindex="0" aria-label="View ${esc(p.name)}">
+                <div class="product-image">
+                    ${p.thumbnail
+                        ? `<img src="uploads/${esc(p.thumbnail)}" alt="${esc(p.name)}" loading="lazy">`
+                        : getCategoryEmoji(p.category)
+                    }
+                </div>
+                <div class="product-info">
+                    <div class="product-name" title="${esc(p.name)}">${esc(p.name)}</div>
+                    <div class="product-vendor">by ${esc(p.store_name || 'Local Seller')}</div>
+                    <div class="product-price">R ${parseFloat(p.price).toFixed(2)}</div>
+                    <div class="product-rating">
+                        ${''.repeat(Math.round(p.rating || 0))} (${p.total_reviews || 0})
+                    </div>
+                    <div class="product-actions">
+                        <button class="btn btn-primary add-cart-btn"
+                            data-id="${p.id}" type="button"
+                            onclick="event.stopPropagation(); addToCartQuick(${p.id}, this)">
+                            Add to Cart
+                        </button>
+                        <button class="btn-wish wishlist-btn"
+                            data-id="${p.id}" type="button"
+                            onclick="event.stopPropagation(); toggleWishlist(${p.id}, this)"
+                            aria-label="Add to wishlist">
+                            ♡
+                        </button>
+                    </div>
+                </div>
+            </article>
+        `).join('');
+        document.getElementById('productsContainer').innerHTML = html;
+
+        // Card click → open modal
+        document.querySelectorAll('.product-card').forEach(card => {
+            card.addEventListener('click', () => showProductModal(card.dataset.id));
+            card.addEventListener('keydown', e => {
+                if (e.key === 'Enter') showProductModal(card.dataset.id);
+            });
+        });
+
+        // Sync wishlist state from localStorage
+        syncWishlistUI();
+        window.KC?.updateCartCount();
+    }
+
+    function getCategoryEmoji(cat) {
+        const map = {
+            spaza_shop: '', internet_cafe: '', salon_barber: '',
+            repair_services: '', food_stall: '', clothing: '',
+            furniture: '', transport: '', tutoring: ''
+        };
+        return map[cat] || '';
+    }
+
+    /* ── PAGINATION ───────────────────────────────────────────────────── */
+    function renderPagination(pag) {
+        if (!pag || pag.pages <= 1) {
+            document.getElementById('paginationContainer').innerHTML = '';
+            return;
+        }
+        let html = '';
+        if (pag.page > 1)
+            html += `<button class="page-btn" onclick="goToPage(${pag.page - 1})">← Prev</button>`;
+        for (let i = 1; i <= pag.pages; i++) {
+            if (i === pag.page)
+                html += `<button class="page-btn active" aria-current="page">${i}</button>`;
+            else
+                html += `<button class="page-btn" onclick="goToPage(${i})">${i}</button>`;
+        }
+        if (pag.page < pag.pages)
+            html += `<button class="page-btn" onclick="goToPage(${pag.page + 1})">Next →</button>`;
+        document.getElementById('paginationContainer').innerHTML = html;
+    }
+
+    function goToPage(page) {
+        filters.page = page;
+        loadProducts();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ── PRODUCT MODAL ────────────────────────────────────────────────── */
+    function showProductModal(productId) {
+        fetch(`${API}?action=get&id=${encodeURIComponent(productId)}`)
+            .then(r => r.json())
+            .then(res => {
+                if (!res.success) return;
+                const p = res.data;
+                currentProduct = p;
+                const esc = window.KC?.escapeHtml || (s => s);
+
+                document.getElementById('modalProductName').textContent = p.name;
+                document.getElementById('modalVendor').textContent = `Sold by: ${p.store_name || 'Local Seller'}`;
+                document.getElementById('modalPrice').textContent = `R ${parseFloat(p.price).toFixed(2)}`;
+                document.getElementById('modalRating').textContent =
+                    `${''.repeat(Math.round(p.rating || 0))} (${p.total_reviews || 0} reviews)`;
+                document.getElementById('modalDescription').textContent =
+                    p.description || 'No description provided.';
+                document.getElementById('modalQuantity').max = p.stock_quantity || 99;
+
+                const imgEl = document.getElementById('modalImage');
+                imgEl.innerHTML = p.main_image
+                    ? `<img src="uploads/${esc(p.main_image)}" alt="${esc(p.name)}">`
+                    : getCategoryEmoji(p.category);
+
+                document.getElementById('productModal').classList.add('visible');
+                document.body.style.overflow = 'hidden';
+            })
+            .catch(() => {});
+    }
+
+    function closeModal() {
+        document.getElementById('productModal').classList.remove('visible');
+        document.body.style.overflow = '';
+        currentProduct = null;
+    }
+
+    document.getElementById('modalCloseBtn').addEventListener('click', closeModal);
+    document.getElementById('productModal').addEventListener('click', (e) => {
+        if (e.target === e.currentTarget) closeModal();
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') closeModal();
+    });
+
+    document.getElementById('modalAddToCartBtn').addEventListener('click', () => {
+        if (!currentProduct) return;
+        const qty = parseInt(document.getElementById('modalQuantity').value) || 1;
+        addToCartAPI(currentProduct.id, qty, document.getElementById('modalAddToCartBtn'));
+        closeModal();
+    });
+
+    /* ── CART ─────────────────────────────────────────────────────────── */
+    // FIXED: original used alert() for cart feedback — replaced with toast
+    function addToCartQuick(productId, btn) {
+        addToCartAPI(productId, 1, btn);
+    }
+
+    function addToCartAPI(productId, quantity, btn) {
+        const originalText = btn?.textContent;
+        if (btn) { btn.disabled = true; btn.textContent = '...'; }
+
+        fetch('api/orders.php?action=add_to_cart', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ product_id: productId, quantity })
+        })
+        .then(r => r.json())
+        .then(res => {
+            if (res.success) {
+                showToast('Added to cart! ');
+                window.KC?.updateCartCount();
+            } else {
+                showToast(res.message || 'Could not add to cart.', 'error');
+            }
+        })
+        .catch(() => showToast('Network error — try again.', 'error'))
+        .finally(() => {
+            if (btn) { btn.disabled = false; btn.textContent = originalText; }
+        });
+    }
+
+    /* ── WISHLIST ─────────────────────────────────────────────────────── */
+    function getWishlist() {
+        try { return JSON.parse(localStorage.getItem('kc_wishlist') || '[]'); } catch { return []; }
+    }
+
+    function toggleWishlist(productId, btn) {
+        const list = getWishlist();
+        const idx  = list.indexOf(productId);
+        if (idx === -1) {
+            list.push(productId);
+            showToast('Added to wishlist ♡');
+            btn?.classList.add('active');
+            if (btn) btn.innerHTML = '';
+        } else {
+            list.splice(idx, 1);
+            showToast('Removed from wishlist');
+            btn?.classList.remove('active');
+            if (btn) btn.innerHTML = '';
+        }
+        localStorage.setItem('kc_wishlist', JSON.stringify(list));
+    }
+
+    function syncWishlistUI() {
+        const list = getWishlist();
+        document.querySelectorAll('.wishlist-btn').forEach(btn => {
+            const id = parseInt(btn.dataset.id);
+            if (list.includes(id)) {
+                btn.classList.add('active');
+                btn.innerHTML = '';
+            }
+        });
+    }
+
+    /* ── TOAST NOTIFICATION ───────────────────────────────────────────── */
+    // ADDED: replaces all alert() calls with a non-blocking toast
+    let toastTimer;
+    function showToast(msg, type = 'success') {
+        let toast = document.getElementById('kcToast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'kcToast';
+            toast.style.cssText = `
+                position:fixed; bottom:1.5rem; right:1.5rem; z-index:9999;
+                padding:0.85rem 1.4rem; border-radius:999px; font-size:0.9rem;
+                font-weight:600; box-shadow:0 8px 32px rgba(0,0,0,0.3);
+                transition:opacity 0.3s ease; pointer-events:none;`;
+            document.body.appendChild(toast);
+        }
+        toast.textContent = msg;
+        toast.style.background = type === 'error' ? '#ff5a5a' : 'var(--accent-green)';
+        toast.style.color = type === 'error' ? '#fff' : '#07101f';
+        toast.style.opacity = '1';
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => { toast.style.opacity = '0'; }, 3000);
+    }
+
+    /* ── EVENT LISTENERS ──────────────────────────────────────────────── */
+    document.getElementById('searchBtn').addEventListener('click', () => {
+        filters.search = document.getElementById('searchInput').value.trim();
+        filters.page = 1;
+        loadProducts();
+    });
+
+    document.getElementById('searchInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+            filters.search = e.target.value.trim();
+            filters.page = 1;
+            loadProducts();
+        }
+    });
+
+    document.getElementById('sortSelect').addEventListener('change', (e) => {
+        filters.sort = e.target.value;
+        filters.page = 1;
+        loadProducts();
+    });
+
+    document.getElementById('applyFiltersBtn').addEventListener('click', () => {
+        const cats = Array.from(document.querySelectorAll('.category-filter:checked'))
+            .map(c => c.value).join(',');
+        const rating = document.querySelector('input[name="rating"]:checked')?.value || '';
+        filters.category  = cats;
+        filters.min_price = document.getElementById('priceMin').value;
+        filters.max_price = document.getElementById('priceMax').value;
+        filters.rating    = rating;
+        filters.page      = 1;
+        loadProducts();
+    });
+
+    document.getElementById('clearFiltersBtn').addEventListener('click', () => {
+        document.querySelectorAll('.category-filter').forEach(cb => cb.checked = false);
+        document.querySelectorAll('input[name="rating"]').forEach(r => r.checked = false);
+        document.getElementById('priceMin').value = '';
+        document.getElementById('priceMax').value = '';
+        filters = { page:1, limit:12, search: filters.search, category:'', sort: filters.sort,
+                    min_price:'', max_price:'', rating:'' };
+        loadProducts();
+    });
+
+    // Mobile filter sidebar toggle
+    document.getElementById('filterToggleBtn')?.addEventListener('click', () => {
+        document.getElementById('shopSidebar').classList.toggle('sidebar-open');
+    });
+
+    // Initial load
+    loadProducts();
+    </script>
+</body>
+</html>
